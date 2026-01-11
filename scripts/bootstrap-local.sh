@@ -25,17 +25,22 @@ awslocal() {
   $COMPOSE exec -T "$LOCALSTACK_SERVICE" awslocal "$@"
 }
 
-awslocal s3 mb s3://arbindex-raw >/dev/null 2>&1 || true
-awslocal s3 mb s3://arbindex-normalized >/dev/null 2>&1 || true
+echo "Starting LocalStack..."
+$COMPOSE up -d
 
-awslocal dynamodb create-table \
-  --table-name arbindex-items \
-  --attribute-definitions AttributeName=pk,AttributeType=S AttributeName=sk,AttributeType=S \
-  --key-schema AttributeName=pk,KeyType=HASH AttributeName=sk,KeyType=RANGE \
-  --billing-mode PAY_PER_REQUEST >/dev/null 2>&1 || true
+echo "Waiting for LocalStack to be ready..."
+max_attempts=30
+attempt=1
+until awslocal s3 ls >/dev/null 2>&1; do
+  if [[ $attempt -ge $max_attempts ]]; then
+    echo "LocalStack did not become ready after $max_attempts attempts."
+    exit 1
+  fi
+  attempt=$((attempt + 1))
+  sleep 2
+done
 
-awslocal sqs create-queue \
-  --queue-name arbindex-ingest >/dev/null 2>&1 || true
+echo "LocalStack is ready."
 
 echo "S3 buckets:"
 awslocal s3 ls
