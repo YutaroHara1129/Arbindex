@@ -12,7 +12,7 @@ services:
       - DEBUG=1
     volumes:
       - localstack-data:/var/lib/localstack
-      - ./localstack/init/ready.d:/etc/localstack/init/ready.d
+      - ./localstack/init:/etc/localstack/init
       - /var/run/docker.sock:/var/run/docker.sock
 
 volumes:
