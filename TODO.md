@@ -4,8 +4,9 @@
 
 - [ ] is Finish
 
-1. Setup Node.js basic environment.
-1. Setup Lint/Format/Test
+1. Define Node.js layout (root = tools, services = runtime).
+1. Setup root Node.js environment for shared tooling (volta, lint/format/test).
+1. Create Lambda runtime Node.js environment per function under services/lambdas/.
 1. Create minimum lambda handler. (Hello,World! & Logs)
 1. Create manual invoke script.
 1. Update README and TODO.

@@ -1,7 +1,7 @@
 {
   "name": "arbindex",
   "version": "1.0.0",
-  "description": "An AI-driven system that autonomously gathers information and builds searchable indexes.”",
+  "description": "An AI-driven system that autonomously gathers information and builds searchable indexes.",
   "main": "index.js",
   "directories": {
     "test": "tests"
@@ -16,7 +16,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/YutaroHara1129/Arbindex/issues"
   },
