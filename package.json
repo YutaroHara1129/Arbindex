@@ -1,0 +1,29 @@
+{
+  "name": "arbindex",
+  "version": "1.0.0",
+  "description": "An AI-driven system that autonomously gathers information and builds searchable indexes.”",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YutaroHara1129/Arbindex.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/YutaroHara1129/Arbindex/issues"
+  },
+  "homepage": "https://github.com/YutaroHara1129/Arbindex#readme",
+  "private": true,
+  "volta": {
+    "node": "24.11.1",
+    "npm": "11.6.4"
+  }
+}
