@@ -5,3 +5,7 @@
 node_modules/
 services/lambdas/**/dist/
 services/lambdas/**/function.zip
+
+# SAM build artifacts
+.aws-sam/
+samconfig.toml.bak

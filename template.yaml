@@ -1,0 +1,132 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Arbindex infrastructure - S3, DynamoDB, SQS resources
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Deployment environment
+
+Globals:
+  Function:
+    Timeout: 30
+    Runtime: python3.12
+    MemorySize: 256
+
+Resources:
+  # S3 Buckets
+  RawBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub arbindex-raw-${Environment}-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      Tags:
+        - Key: Environment
+          Value: !Ref Environment
+
+  NormalizedBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub arbindex-normalized-${Environment}-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      Tags:
+        - Key: Environment
+          Value: !Ref Environment
+
+  # DynamoDB Table
+  ItemsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub arbindex-items-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      Tags:
+        - Key: Environment
+          Value: !Ref Environment
+
+  # SQS Queue
+  IngestQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub arbindex-ingest-${Environment}
+      VisibilityTimeout: 60
+      MessageRetentionPeriod: 1209600
+      Tags:
+        - Key: Environment
+          Value: !Ref Environment
+
+  IngestDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub arbindex-ingest-dlq-${Environment}
+      MessageRetentionPeriod: 1209600
+      Tags:
+        - Key: Environment
+          Value: !Ref Environment
+
+Outputs:
+  RawBucketName:
+    Description: Name of the raw data S3 bucket
+    Value: !Ref RawBucket
+    Export:
+      Name: !Sub ${AWS::StackName}-RawBucketName
+
+  NormalizedBucketName:
+    Description: Name of the normalized data S3 bucket
+    Value: !Ref NormalizedBucket
+    Export:
+      Name: !Sub ${AWS::StackName}-NormalizedBucketName
+
+  ItemsTableName:
+    Description: Name of the DynamoDB items table
+    Value: !Ref ItemsTable
+    Export:
+      Name: !Sub ${AWS::StackName}-ItemsTableName
+
+  ItemsTableArn:
+    Description: ARN of the DynamoDB items table
+    Value: !GetAtt ItemsTable.Arn
+    Export:
+      Name: !Sub ${AWS::StackName}-ItemsTableArn
+
+  IngestQueueUrl:
+    Description: URL of the ingest SQS queue
+    Value: !Ref IngestQueue
+    Export:
+      Name: !Sub ${AWS::StackName}-IngestQueueUrl
+
+  IngestQueueArn:
+    Description: ARN of the ingest SQS queue
+    Value: !GetAtt IngestQueue.Arn
+    Export:
+      Name: !Sub ${AWS::StackName}-IngestQueueArn

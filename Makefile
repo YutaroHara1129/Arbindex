@@ -1,9 +1,6 @@
-COMPOSE_FILE := docker/compose.yml
-COMPOSE := docker compose -f $(COMPOSE_FILE)
-
+.PHONY: build deploy sync validate delete
 .PHONY: help
 .PHONY: setup install
-.PHONY: compose-up compose-down compose-build bootstrap-local
 .PHONY: lint format format-check test
 .PHONY: lambda-build lambda-invoke lambda-clean
 
@@ -12,10 +9,11 @@ help:
 	@echo "  setup            - Initial setup (install dependencies)"
 	@echo "  install          - Install root and Lambda dependencies"
 	@echo ""
-	@echo "  bootstrap-local  - Start LocalStack and bootstrap resources"
-	@echo "  compose-up       - Start Docker Compose services"
-	@echo "  compose-down     - Stop Docker Compose services"
-	@echo "  compose-build    - Build Docker Compose services"
+	@echo "  build            - Build SAM application"
+	@echo "  deploy           - Deploy to AWS"
+	@echo "  sync             - Start sam sync with watch mode"
+	@echo "  validate         - Validate SAM template"
+	@echo "  delete           - Delete the deployed stack"
 	@echo ""
 	@echo "  lint             - Run ESLint"
 	@echo "  format           - Format code with Prettier"
@@ -32,17 +30,20 @@ install:
 	npm install
 	cd services/lambdas/sample && npm install
 
-compose-up:
-	$(COMPOSE) up -d
+build:
+	sam build
 
-compose-down:
-	$(COMPOSE) down
+deploy: build
+	sam deploy
 
-compose-build:
-	$(COMPOSE) build
+sync:
+	sam sync --watch
 
-bootstrap-local:
-	bash scripts/bootstrap-local.sh
+validate:
+	sam validate --lint
+
+delete:
+	sam delete
 
 lint:
 	npm run lint

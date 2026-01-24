@@ -11,8 +11,11 @@ An AI-driven system that autonomously gathers information and builds searchable 
 ## Prerequisites
 
 - [Volta](https://volta.sh/) (recommended for Node.js version management)
-- Docker and Docker Compose
+- AWS CLI v2
+- AWS SAM CLI
+- Docker (for DynamoDB Local)
 - Make
+- An AWS account with appropriate permissions
 
 ## Project Structure
 
@@ -22,7 +25,7 @@ Arbindex/
 │   └── lambdas/       # Lambda functions
 │       └── sample/    # Sample Lambda with independent package.json
 ├── scripts/           # Helper scripts
-├── docker/            # LocalStack and Docker Compose configuration
+├── docker/            # Docker Compose configuration (DynamoDB Local)
 ├── infra/             # Infrastructure definitions (placeholder)
 ├── tests/             # Test directory
 └── package.json       # Root tooling (lint, format, test)
@@ -49,15 +52,29 @@ This installs:
 cp .env.local.template .env.local
 ```
 
-Edit `.env.local` as needed (optional for local development).
+Edit `.env.local` and configure your AWS profile/region.
 
-### 3. Start LocalStack
+### 3. Deploy to AWS
+
+Source the environment file:
 
 ```bash
-make bootstrap-local
+source .env.local
 ```
 
-This starts LocalStack and bootstraps AWS resources (S3, DynamoDB, SQS).
+Deploy infrastructure to your dev AWS account:
+
+```bash
+make deploy
+```
+
+Or use `sam deploy --guided` for the first deployment to configure interactively.
+
+For active development with auto-sync:
+
+```bash
+make sync
+```
 
 ## Development Workflow
 
@@ -69,18 +86,11 @@ Build Lambda function:
 make lambda-build
 ```
 
-Deploy and invoke Lambda locally:
+Invoke Lambda:
 
 ```bash
 make lambda-invoke
 ```
-
-This script:
-
-1. Builds TypeScript to JavaScript
-2. Packages the function as `function.zip`
-3. Deploys to LocalStack
-4. Invokes the function and displays the response
 
 Clean build artifacts:
 
@@ -114,29 +124,23 @@ Run tests:
 make test
 ```
 
-### Docker Management
+## Available Commands
 
-Start services:
-
-```bash
-make compose-up
-```
-
-Stop services:
-
-```bash
-make compose-down
-```
-
-Rebuild services:
-
-```bash
-make compose-build
-```
-
-## Available Make Targets
+- `make build` - Build SAM application
+- `make deploy` - Deploy to AWS (dev environment)
+- `make sync` - Start sam sync with watch mode for development
+- `make validate` - Validate SAM template
+- `make delete` - Delete the deployed stack
 
 Run `make help` to see all available commands.
+
+## Environments
+
+Configure different environments via samconfig.toml:
+
+- **dev** (default): `sam deploy`
+- **staging**: `sam deploy --config-env staging`
+- **prod**: `sam deploy --config-env prod`
 
 ## Documentation
 
