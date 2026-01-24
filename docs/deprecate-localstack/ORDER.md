@@ -1,53 +1,53 @@
-# LocalStack 廃止と SAM 移行の指針
+# Guidance for Retiring LocalStack and Migrating to SAM
 
-## 目的
+## Purpose
 
-- ローカル開発基盤を LocalStack 依存から外し、AWS SAM を中心に据える。
-- 既存のローカル資源 (S3/DynamoDB/SQS) を SAM のテンプレート (CloudFormation) に集約し、環境差分を最小化する。
+- Remove the local development foundation’s dependency on LocalStack and center it around AWS SAM.
+- Consolidate existing local resources (S3/DynamoDB/SQS) into SAM templates (CloudFormation) to minimize environment drift.
 
-## 現状整理 (リポジトリ内)
+## Current State (in this repo)
 
-- LocalStack 起動: `docker/compose.yml` + `scripts/bootstrap-local.sh`
-- 起動時に作られる資源
+- LocalStack startup: `docker/compose.yml` + `scripts/bootstrap-local.sh`
+- Resources created at startup:
   - S3: `arbindex-raw`, `arbindex-normalized`
   - DynamoDB: `arbindex-items` (pk, sk)
   - SQS: `arbindex-ingest`
 
-## 方針 (LocalStack 廃止 / SAM へ移行)
+## Policy (Retire LocalStack / Migrate to SAM)
 
-1. SAM をインフラ定義の正とする
-   - `template.yaml` (または `template.yml`) を追加し、S3/DynamoDB/SQS を定義する。
-   - これ以降、LocalStack 用 init スクリプトは更新しない。
+1. Make SAM the source of truth for infrastructure
+   - Add `template.yaml` (or `template.yml`) to define S3/DynamoDB/SQS.
+   - Do not update LocalStack init scripts going forward.
 
-2. ローカル開発は SAM + AWS dev 環境へ寄せる
-   - SAM は Lambda/API のローカル実行に強いが、S3/DynamoDB/SQS の完全なローカル代替は提供しない。
-   - そのため、基本運用は dev 用 AWS アカウント (または専用スタック) へ `sam deploy`/`sam sync` で合わせる。
+2. Align local development with SAM + a dev AWS environment
+   - SAM is strong for local Lambda/API execution but does not fully emulate S3/DynamoDB/SQS.
+   - Therefore, standard practice is to target a dev AWS account (or a dedicated stack) via `sam deploy`/`sam sync`.
 
-3. LocalStack の停止と削除
-   - `docker/compose.yml` / `docker/localstack/` / `scripts/bootstrap-local.sh` は段階的に廃止する。
-   - README/Makefile の LocalStack 依存も順次削除する。
+3. Decommission and remove LocalStack
+   - Gradually retire `docker/compose.yml`, `docker/localstack/`, and `scripts/bootstrap-local.sh`.
+   - Remove LocalStack dependencies from README/Makefile as well.
 
-## 具体的な移行手順 (案)
+## Proposed Migration Steps
 
-1. `template.yaml` を作成し、以下を定義
+1. Create `template.yaml` and define:
    - S3: `arbindex-raw`, `arbindex-normalized`
    - DynamoDB: `arbindex-items` (pk/sk, PAY_PER_REQUEST)
    - SQS: `arbindex-ingest`
-2. `samconfig.toml` を追加し、dev 用のスタック名・リージョン・S3 バケットを固定化
-3. 開発用コマンドを置き換え
-   - 旧: `make bootstrap-local` (LocalStack)
-   - 新: `sam build` → `sam deploy` または `sam sync --watch`
-4. README の内容を調整
-5. LocalStack 関連のファイルを削除
+2. Add `samconfig.toml` and fix the dev stack name, region, and S3 bucket
+3. Replace development commands
+   - Old: `make bootstrap-local` (LocalStack)
+   - New: `sam build` → `sam deploy` or `sam sync --watch`
+4. Update README content
+5. Remove LocalStack-related files
 
-## 運用ガイドライン
+## Operational Guidelines
 
-- AWS_PROFILE/AWS_REGION を .env.local に集約し、`sam` コマンドで読み込む。
-- `sam deploy --guided` は初回のみ。2回目以降は `sam deploy` でよい。
-- 開発中は `sam sync --watch` を推奨 (差分自動反映)。
+- Centralize AWS_PROFILE/AWS_REGION in `.env.local` and load them in `sam` commands.
+- Use `sam deploy --guided` only for the first run. After that, `sam deploy` is sufficient.
+- During development, prefer `sam sync --watch` (auto-apply diffs).
 
-## 完了条件
+## Completion Criteria
 
-- LocalStack を使うコマンドが README/Makefile から消えている
-- `template.yaml` から全てのローカル資源が再現できる
-- `sam deploy` で dev 環境が再構築できる
+- Commands using LocalStack are removed from README/Makefile
+- All local resources can be recreated from `template.yaml`
+- The dev environment can be rebuilt via `sam deploy`
