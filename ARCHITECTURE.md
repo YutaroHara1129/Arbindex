@@ -34,7 +34,7 @@ flowchart TB
   Root --> GitHub[".github/workflows/ (CI)"]
 ```
 
-## Structure explained (English)
+## Structure explained
 
 - The root is a Node/TypeScript repo with linting, formatting, and test tooling configured in `package.json` and related config files.
 - `template.yaml` is the SAM template that defines Lambda functions (e.g., `SampleFunction`), S3 buckets, DynamoDB table, and SQS queues. TypeScript builds are handled via SAM's esbuild integration.
