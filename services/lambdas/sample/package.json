@@ -1,0 +1,17 @@
+{
+  "name": "@arbindex/lambda-sample",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/handler.js",
+  "types": "dist/handler.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist",
+    "package": "npm run build && (cd dist && zip -r ../function.zip .)"
+  },
+  "volta": {
+    "node": "24.11.1",
+    "npm": "11.6.4"
+  }
+}

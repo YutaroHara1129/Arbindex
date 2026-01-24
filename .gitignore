@@ -3,3 +3,5 @@
 .tmp/
 
 node_modules/
+services/lambdas/**/dist/
+services/lambdas/**/function.zip
