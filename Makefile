@@ -1,17 +1,16 @@
-COMPOSE_FILE := docker/compose.yml
-COMPOSE := docker compose -f $(COMPOSE_FILE)
+.PHONY: build deploy sync validate delete
 
-.PHONY: compose-up compose-down compose-build
-.PHONY: bootstrap-local
+build:
+	sam build
 
-compose-up:
-	$(COMPOSE) up -d
+deploy: build
+	sam deploy
 
-compose-down:
-	$(COMPOSE) down
+sync:
+	sam sync --watch
 
-compose-build:
-	$(COMPOSE) build
+validate:
+	sam validate --lint
 
-bootstrap-local:
-	bash scripts/bootstrap-local.sh
+delete:
+	sam delete
