@@ -15,10 +15,29 @@ Parameters:
 Globals:
   Function:
     Timeout: 30
-    Runtime: python3.12
+    Runtime: nodejs20.x
     MemorySize: 256
 
 Resources:
+  SampleFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub arbindex-sample-${Environment}
+      CodeUri: services/lambdas/sample/
+      Handler: handler.handler
+      Description: Sample Lambda for SAM migration validation
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/handler.ts
+        Target: es2022
+        Format: esm
+        Minify: false
+        Sourcemap: true
+        OutExtension:
+          - .js=.mjs
+
   # S3 Buckets
   RawBucket:
     Type: AWS::S3::Bucket
@@ -95,6 +114,18 @@ Resources:
           Value: !Ref Environment
 
 Outputs:
+  SampleFunctionName:
+    Description: Name of the sample Lambda function
+    Value: !Ref SampleFunction
+    Export:
+      Name: !Sub ${AWS::StackName}-SampleFunctionName
+
+  SampleFunctionArn:
+    Description: ARN of the sample Lambda function
+    Value: !GetAtt SampleFunction.Arn
+    Export:
+      Name: !Sub ${AWS::StackName}-SampleFunctionArn
+
   RawBucketName:
     Description: Name of the raw data S3 bucket
     Value: !Ref RawBucket

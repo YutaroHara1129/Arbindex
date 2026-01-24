@@ -26,8 +26,8 @@ Arbindex/
 │       └── sample/    # Sample Lambda with independent package.json
 ├── scripts/           # Helper scripts
 ├── docker/            # Docker Compose configuration (DynamoDB Local)
-├── infra/             # Infrastructure definitions (placeholder)
-├── tests/             # Test directory
+├── docs/              # Documentation
+├── template.yaml      # SAM template (Lambda, S3, DynamoDB, SQS)
 └── package.json       # Root tooling (lint, format, test)
 ```
 
@@ -138,9 +138,9 @@ Run `make help` to see all available commands.
 
 Configure different environments via samconfig.toml:
 
-- **dev** (default): `sam deploy`
-- **staging**: `sam deploy --config-env staging`
-- **prod**: `sam deploy --config-env prod`
+- dev (default): `sam deploy`
+- staging: `sam deploy --config-env staging`
+- prod: `sam deploy --config-env prod`
 
 ## Documentation
 
